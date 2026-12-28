@@ -8,7 +8,7 @@ const DIR = new URL('../', import.meta.url), SW = new URL('sw.js', DIR);
 const sha = (data) => createHash('sha256').update(data).digest('base64');
 export function build() {
   const files = ['app.js', 'core.js', 'index.html', 'manifest.webmanifest', 'store.js', 'style.css', 'words.js', ...['fonts', 'icons'].flatMap((d) => readdirSync(new URL(d, DIR)).map((f) => `${d}/${f}`))]
-    .filter((f) => !f.endsWith('.txt')).sort();
+    .filter((f) => !f.endsWith('.svg')).sort();
   const list = files.map((f) => [f, sha(readFileSync(new URL(f, DIR)))]);
   const version = sha(JSON.stringify(list)).replace(/\W/g, '').slice(0, 10);
   const block = `// <files>\nconst VERSION = '${version}';\nconst FILES = {\n${list.map(([f, h]) => `  '${f}': '${h}',\n`).join('')}};\n// </files>`;

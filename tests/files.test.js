@@ -5,7 +5,7 @@ import { build } from '../scripts/build.mjs';
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 test('sw.js knows the newest files (run "npm run build")', () => { assert.equal(read('sw.js'), build()); });
 test('every file the page and the look ask for is saved for offline', () => {
-  const sw = read('sw.js'), all = [...read('index.html').matchAll(/(?:href|src)="([^":]+)"/g), ...read('style.css').matchAll(/url\(([^)]+)\)/g), ...read('app.js').matchAll(/from '\.\/([^']+)'/g)].map((m) => m[1]);
+  const sw = read('sw.js'), all = [...read('index.html').matchAll(/(?:href|src)="([^":]+)"/g), ...read('style.css').matchAll(/url\(([^)]+)\)/g), ...read('app.js').matchAll(/from '\.\/([^']+)'/g), ...read('manifest.webmanifest').matchAll(/"src": "([^"]+)"/g)].map((m) => m[1]);
   for (const f of all) { assert.ok(existsSync(new URL(`../${f}`, import.meta.url)), f); assert.ok(sw.includes(`'${f}'`), f); }
   assert.ok(all.length > 10);
 });
