@@ -4,9 +4,9 @@
  * Every file is checked against its fingerprint, so a half-finished update is never used.
  */
 // <files>
-const VERSION = 'vwAGb5GgQl';
+const VERSION = 'DjcRpdfSlW';
 const FILES = {
-  'app.js': 'SzJKC/Ox29Qc5e9xrz83vPCqY7YIuBifuy+tOfbJhrg=',
+  'app.js': 'nFaOb1iQol2GilUzknA6xsvhVlOxE092+BLu+kKJx/g=',
   'core.js': 'TUalHkeES7ME8i6cTDj7GyfC3BPYusXIWYXDIQuXHoU=',
   'fonts/anton.woff2': '0PoH/2PdYMvA4vWOKcgC3KKlrgJ2yZn1nGERq3u67Ds=',
   'fonts/courier.woff2': 'XHrhzJquGDRTVlyDa3ShuYj18uUrZQmN7LkJs5MJV+w=',
@@ -21,7 +21,7 @@ const FILES = {
   'manifest.webmanifest': 'do820ZoooJmSqQQiCtUTFYGcUgfqEq4TrU5TTKAJROw=',
   'store.js': 'jtdsdqSLGoMzk0P4rStxojqHPXdDShJdG9cY/oQHwe4=',
   'style.css': 'Of5D3y0KB+UDjkI+YWYFAOtr67pyFrX29+/gKk9OQJ8=',
-  'words.js': 'pk17fVUCMnmLCm5y9Pp/CT0RmJTEOoEZa8PJfjTnmV4=',
+  'words.js': 'aUrhxT9sF26MySs2msrKilq2rNTFF1K7dzAGOKDAjj0=',
 };
 // </files>
 const CACHE = `buku-${VERSION}`;

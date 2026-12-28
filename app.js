@@ -80,7 +80,7 @@ let homeAt = '';
 V.home = () => {
   if (!D.books.length) return h`<main class="welcome"><div class="between"><span class="st" style="--r:-4deg">BUKU</span><div class="chips">${Object.entries(LANGS).map(([k, v]) => h`<button class="chip" data-do="lang" data-v="${k}" aria-pressed="${k === L.lang}">${v}</button>`)}</div></div>
     <div class="paper col" style="padding:26px 20px"><h1 tabindex="-1">${t('hi')}</h1><p>${t('hiText')}</p>${slip()}</div>
-    <div class="col"><a class="btn" href="#/add">${t('firstBook')}</a><button class="btn alt" data-do="restore">${t('haveBackup')}</button></div><p class="small">${t('onlyHere')}</p></main>`;
+    <div class="col"><a class="btn" href="#/add">${t('firstBook')}</a><button class="btn alt" data-do="restore">${t('haveBackup')}</button></div>${installCard()}<p class="small">${t('onlyHere')}</p></main>`;
   const list = reading(), i = Math.max(0, list.findIndex((b) => b.id === homeAt)), b = list[i], n = list.length;
   const gear = h`<a class="gear" href="#/settings" aria-label="${t('settings')}">${icon('gear', 26)}</a>`;
   const pages = C.goalNow(D, 'pagesDay', today), days = C.stampDays(D), read = days.has(today);
@@ -88,7 +88,7 @@ V.home = () => {
   const side = (x, c) => h`<button class="side ${c}" data-do="turn" data-v="${x.id}" aria-label="${t('otherBook', { b: x.title })}">${cover(x)}</button>`;
   const mine = b && entryFor(b.id, today);
   return h`${b ? h`<div class="stage c${b.card}" data-swipe>${gear}${n > 1 ? side(list[(i + 1) % n], 'r') : ''}${n > 2 ? side(list[(i - 1 + n) % n], 'l') : ''}<a class="mid" href="#/book/${b.id}" aria-label="${t('openBook', { b: b.title })}">${cover(b)}</a></div>` : h`<div class="stage c0" style="height:calc(70px + env(safe-area-inset-top))">${gear}</div>`}
-  <main style="padding-top:20px">${b ? h`<div class="col"><div class="between" style="align-items:baseline"><h1 tabindex="-1" style="font-size:1.7rem">${b.title}</h1>${b.pages ? h`<b>${C.percent(b)}%</b>` : ''}</div>${b.pages ? track(b) : ''}<p class="small">${pageText(b)}. ${pages ? t('today1', { n: L.count(pages, 'page') }) : read ? '' : t('notToday')}</p></div>` : h`<h1 tabindex="-1">${t('noReading')}</h1><p>${t('noReadingText')}</p>`}
+  <main style="padding-top:20px">${installCard()}${b ? h`<div class="col"><div class="between" style="align-items:baseline"><h1 tabindex="-1" style="font-size:1.7rem">${b.title}</h1>${b.pages ? h`<b>${C.percent(b)}%</b>` : ''}</div>${b.pages ? track(b) : ''}<p class="small">${pageText(b)}. ${pages ? t('today1', { n: L.count(pages, 'page') }) : read ? '' : t('notToday')}</p></div>` : h`<h1 tabindex="-1">${t('noReading')}</h1><p>${t('noReadingText')}</p>`}
     <section class="paper c${b?.card ?? 0} col"><div class="between mono" style="font-size:1rem"><span>${t('daysRead')}</span><span>${t('inRow', { n: L.count(C.streak(days, today), 'day') })}</span></div>${slip(b)}
     ${b ? h`<a class="btn" href="${mine ? `#/entry/${mine.id}` : `#/write/${b.id}/${today}`}">${mine ? t('openToday') : read ? t('writeAbout') : t('stampToday')}</a>` : h`<a class="btn" href="#/books">${t('myBooks')}</a>`}</section>
     ${one ? h`<section class="col"><h2>${t('remember')}</h2><p style="font-weight:600;line-height:1.55"><span class="hl">${one.t}</span></p><a class="between small" style="min-height:44px" href="${one.entryId ? `#/entry/${one.entryId}` : `#/book/${one.bookId}`}"><span>${t('fromBook', { b: book(one.bookId).title })}</span>${one.date ? stamp(one.date) : ''}</a></section>` : ''}
@@ -283,12 +283,17 @@ V.numbers = () => {
 };
 
 // settings
-let installer = null;
+let installer = null, installed = false;
 const standalone = () => matchMedia('(display-mode: standalone)').matches;
+function installCard() { // only in the browser: a shortcut opens in Chrome, the installed app does not
+  if (standalone()) return '';
+  if (installed) return h`<section class="paper c2 col install"><h2>${t('installed')}</h2><p>${t('installedText')}</p></section>`;
+  return h`<section class="paper c2 col install"><h2>${t('inChrome')}</h2><p>${t('inChromeText')}</p>${installer ? h`<button class="btn" data-do="install">${t('install')}</button>` : h`<p>${t('installText')}</p><p>${t('notShortcut')}</p>`}</section>`;
+}
 V.settings = () => h`<main>${bar(t('home'), '#/')}<h1 tabindex="-1">${t('settings')}</h1><section class="col"><h2>${t('language')}</h2><div class="chips">${Object.entries(LANGS).map(([k, v]) => h`<button class="chip" data-do="lang" data-v="${k}" aria-pressed="${k === L.lang}">${v}</button>`)}</div></section>
   <section class="col"><h2>${t('look')}</h2><div class="chips">${['auto', 'light', 'dark'].map((k) => h`<button class="chip" data-do="theme" data-v="${k}" aria-pressed="${(S.theme ?? 'auto') === k}">${t(k)}</button>`)}</div></section>
   <section class="paper c1 col"><h2>${t('backup')}</h2><p>${t('backupText')}</p><p><b>${S.backup ? t('lastBackup', { d: L.date(C.dayOf(new Date(S.backup))) }) : t('noBackupYet')}</b></p><button class="btn" data-do="backup">${t('saveBackup')}</button><button class="btn alt" data-do="restore">${t('restore')}</button><p style="font-size:.94rem">${t('restoreText')}</p></section>
-  ${standalone() ? '' : h`<section class="col"><h2>${t('install')}</h2>${installer ? h`<button class="btn" data-do="install">${t('install')}</button>` : h`<p>${t('installText')}</p>`}</section>`}
+  ${installCard()}
   <section class="col"><p class="small">${t('careful')}</p><button class="link" style="color:var(--err)" data-do="wipe">${t('wipe')}</button></section></main>`;
 V.lost = () => h`<main><h1 tabindex="-1">${t('lost')}</h1><a class="btn" href="#/">${t('toHome')}</a></main>`;
 
@@ -412,7 +417,9 @@ function useLang(l) { L = speak(l); t = L.t; }
 const night = matchMedia('(prefers-color-scheme: dark)');
 function useTheme() { const dark = S.theme === 'dark' || ((S.theme ?? 'auto') === 'auto' && night.matches); document.documentElement.dataset.theme = dark ? 'dark' : 'light'; document.querySelector('meta[name=theme-color]').content = dark ? '#10162e' : '#ffffff'; }
 night.addEventListener('change', useTheme);
-addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installer = e; if (route().name === 'settings') render(); });
+addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installer = e; showInstall(); });
+addEventListener('appinstalled', () => { installed = true; installer = null; showInstall(); });
+const showInstall = () => { if (['home', 'settings'].includes(route().name) && !$('ask').open) render(); };
 const busy = () => W || B || K || E || $('ask').open;
 function newDay() { const d = C.dayOf(new Date()); if (d !== today) { today = d; if (!busy()) render(); } }
 setInterval(newDay, 60000);
